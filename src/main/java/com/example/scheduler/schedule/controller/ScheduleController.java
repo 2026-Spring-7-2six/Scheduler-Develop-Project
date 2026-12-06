@@ -18,6 +18,7 @@ import com.example.scheduler.schedule.dto.ScheduleResponseDto;
 import com.example.scheduler.schedule.dto.ScheduleUpdateRequestDto;
 import com.example.scheduler.schedule.service.ScheduleService;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 @RestController 
@@ -27,7 +28,7 @@ public class ScheduleController {
     private final ScheduleService scheduleService;
 
     @PostMapping
-    public ResponseEntity<ScheduleResponseDto> createSchedule(@RequestBody ScheduleCreateRequestDto requestDto) {
+    public ResponseEntity<ScheduleResponseDto> createSchedule(@Valid @RequestBody ScheduleCreateRequestDto requestDto) {
         ScheduleResponseDto responseDto = scheduleService.createSchedule(requestDto);
         return ResponseEntity.status(HttpStatus.CREATED).body(responseDto);
     }
@@ -45,7 +46,7 @@ public class ScheduleController {
     }
 
     @PatchMapping("/{id}")
-    public ResponseEntity<ScheduleResponseDto> updateSchedule(@PathVariable Integer id, @RequestBody ScheduleUpdateRequestDto requestDto) {
+    public ResponseEntity<ScheduleResponseDto> updateSchedule(@PathVariable Integer id, @Valid @RequestBody ScheduleUpdateRequestDto requestDto) {
         ScheduleResponseDto responseDto = scheduleService.updateSchedule(id, requestDto);
         return ResponseEntity.ok(responseDto);
     }

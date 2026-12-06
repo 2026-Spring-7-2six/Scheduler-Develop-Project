@@ -21,7 +21,7 @@ public class ScheduleService {
 
     @Transactional
     public ScheduleResponseDto createSchedule(ScheduleCreateRequestDto requestDto) {
-        Schedule schedule = new Schedule(requestDto.author(), requestDto.title(), requestDto.content());
+        Schedule schedule = requestDto.toEntity();
         Schedule savedSchedule = scheduleRepository.save(schedule);
         return new ScheduleResponseDto(savedSchedule);
     }

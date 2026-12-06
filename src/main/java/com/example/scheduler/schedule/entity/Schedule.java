@@ -19,12 +19,12 @@ import lombok.NoArgsConstructor;
 public class Schedule extends BaseEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer id;    
+    private Integer id;
     @Column(length = 50, nullable = false)
     private String author;
     @Column(length = 100, nullable = false)
     private String title;
-    @Column(nullable = false)
+    @Column(columnDefinition = "TEXT", nullable = false)
     private String content;
 
     public Schedule(String author, String title, String content) {
