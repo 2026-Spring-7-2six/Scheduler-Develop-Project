@@ -10,6 +10,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import com.example.scheduler.comment.exception.MaxCommentLimitException;
 import com.example.scheduler.schedule.exception.ScheduleNotFoundException;
 import com.example.scheduler.user.exception.DuplicateEmailException;
 import com.example.scheduler.user.exception.LoginFailedException;
@@ -74,5 +75,10 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ForbiddenException.class)
     public ResponseEntity<String> handleForbidden(ForbiddenException e) {
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(e.getMessage());
+    }
+
+    @ExceptionHandler(MaxCommentLimitException.class)
+    public ResponseEntity<String> handleMaxCommentLimit(MaxCommentLimitException e) {
+        return ResponseEntity.badRequest().body(e.getMessage());
     }
 }

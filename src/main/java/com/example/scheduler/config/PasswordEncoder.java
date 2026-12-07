@@ -1,4 +1,4 @@
-package com.example.scheduler.common.config;
+package com.example.scheduler.config;
 
 import at.favre.lib.crypto.bcrypt.BCrypt;
 import org.springframework.stereotype.Component;

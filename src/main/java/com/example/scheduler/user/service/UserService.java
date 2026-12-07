@@ -5,8 +5,8 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.example.scheduler.common.config.PasswordEncoder;
 import com.example.scheduler.common.exception.ForbiddenException;
+import com.example.scheduler.config.PasswordEncoder;
 import com.example.scheduler.schedule.repository.ScheduleRepository;
 import com.example.scheduler.user.dto.*;
 import com.example.scheduler.user.entity.User;
