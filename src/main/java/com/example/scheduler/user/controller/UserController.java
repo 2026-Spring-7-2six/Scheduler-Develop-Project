@@ -18,6 +18,7 @@ import com.example.scheduler.user.dto.UserResponseDto;
 import com.example.scheduler.user.dto.UserUpdateRequestDto;
 import com.example.scheduler.user.service.UserService;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 @RestController 
@@ -27,31 +28,31 @@ public class UserController {
     private final UserService userService;
 
     @PostMapping
-    public ResponseEntity<UserResponseDto> createUser(@RequestBody UserCreateRequestDto requestDto) {
+    public ResponseEntity<UserResponseDto> createUser(@Valid @RequestBody UserCreateRequestDto requestDto) {
         UserResponseDto responseDto = userService.createUser(requestDto);
         return ResponseEntity.status(HttpStatus.CREATED).body(responseDto);
     }
 
     @GetMapping
-    public ResponseEntity<List<UserResponseDto>> getSchedules() {
+    public ResponseEntity<List<UserResponseDto>> getUsers() {
         List<UserResponseDto> responseDtos = userService.getUsers();
         return ResponseEntity.ok(responseDtos);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<UserResponseDto> getSchedule(@PathVariable Integer id) {
+    public ResponseEntity<UserResponseDto> getSUser(@PathVariable Integer id) {
         UserResponseDto responseDto = userService.getUser(id);
         return ResponseEntity.ok(responseDto);
     }
 
     @PatchMapping("/{id}")
-    public ResponseEntity<UserResponseDto> updateSchedule(@PathVariable Integer id, @RequestBody UserUpdateRequestDto requestDto) {
+    public ResponseEntity<UserResponseDto> updateUser(@PathVariable Integer id, @Valid @RequestBody UserUpdateRequestDto requestDto) {
         UserResponseDto responseDto = userService.updateUser(id, requestDto);
         return ResponseEntity.ok(responseDto);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteSchedule(@PathVariable Integer id) {
+    public ResponseEntity<Void> deleteUser(@PathVariable Integer id) {
         userService.deleteUser(id);
         return ResponseEntity.noContent().build();
     }

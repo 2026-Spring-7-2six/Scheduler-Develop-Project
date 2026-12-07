@@ -11,6 +11,9 @@ import com.example.scheduler.schedule.dto.ScheduleUpdateRequestDto;
 import com.example.scheduler.schedule.entity.Schedule;
 import com.example.scheduler.schedule.exception.ScheduleNotFoundException;
 import com.example.scheduler.schedule.repository.ScheduleRepository;
+import com.example.scheduler.user.entity.User;
+import com.example.scheduler.user.exception.UserNotFoundException;
+import com.example.scheduler.user.repository.UserRepository;
 
 import lombok.RequiredArgsConstructor;
 
@@ -18,10 +21,14 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor 
 public class ScheduleService {
     private final ScheduleRepository scheduleRepository;
+    private final UserRepository userRepository;
 
     @Transactional
     public ScheduleResponseDto createSchedule(ScheduleCreateRequestDto requestDto) {
-        Schedule schedule = requestDto.toEntity();
+        User user = userRepository.findById(requestDto.userId())
+            .orElseThrow(() -> new UserNotFoundException("해당 유저가 존재하지 않습니다. ID: " + requestDto.userId()));
+
+        Schedule schedule = requestDto.toEntity(user);
         Schedule savedSchedule = scheduleRepository.save(schedule);
         return new ScheduleResponseDto(savedSchedule);
     }

@@ -15,7 +15,7 @@ public record ScheduleResponseDto (
     public ScheduleResponseDto(Schedule schedule) {
         this(
             schedule.getId(),
-            schedule.getAuthor(),
+            schedule.getUser().getName(),
             schedule.getTitle(),
             schedule.getContent(),
             schedule.getCreatedAt(),

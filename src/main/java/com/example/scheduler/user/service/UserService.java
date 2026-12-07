@@ -5,10 +5,12 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.example.scheduler.schedule.repository.ScheduleRepository;
 import com.example.scheduler.user.dto.UserCreateRequestDto;
 import com.example.scheduler.user.dto.UserResponseDto;
 import com.example.scheduler.user.dto.UserUpdateRequestDto;
 import com.example.scheduler.user.entity.User;
+import com.example.scheduler.user.exception.UserHasSchedulesException;
 import com.example.scheduler.user.exception.UserNotFoundException;
 import com.example.scheduler.user.repository.UserRepository;
 
@@ -18,6 +20,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor 
 public class UserService {
     private final UserRepository userRepository;
+    private final ScheduleRepository scheduleRepository;
 
     @Transactional 
     public UserResponseDto createUser(UserCreateRequestDto requestDto) {
@@ -50,6 +53,9 @@ public class UserService {
     @Transactional 
     public void deleteUser(Integer id) {
         User user = findUserById(id);
+        if(scheduleRepository.existsByUser(user)) {
+            throw new UserHasSchedulesException("해당 유저에게 등록된 일정이 있어 삭제할 수 없습니다. ID: " + id);
+        }
         userRepository.delete(user);
     }
 
