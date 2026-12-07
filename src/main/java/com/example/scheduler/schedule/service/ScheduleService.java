@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.example.scheduler.common.exception.ForbiddenException;
 import com.example.scheduler.schedule.dto.ScheduleCreateRequestDto;
 import com.example.scheduler.schedule.dto.ScheduleResponseDto;
 import com.example.scheduler.schedule.dto.ScheduleUpdateRequestDto;
@@ -24,9 +25,9 @@ public class ScheduleService {
     private final UserRepository userRepository;
 
     @Transactional
-    public ScheduleResponseDto createSchedule(ScheduleCreateRequestDto requestDto) {
-        User user = userRepository.findById(requestDto.userId())
-            .orElseThrow(() -> new UserNotFoundException("해당 유저가 존재하지 않습니다. ID: " + requestDto.userId()));
+    public ScheduleResponseDto createSchedule(Integer loginUserId, ScheduleCreateRequestDto requestDto) {
+        User user = userRepository.findById(loginUserId)
+            .orElseThrow(() -> new UserNotFoundException("해당 유저가 존재하지 않습니다. ID: " + loginUserId));
 
         Schedule schedule = requestDto.toEntity(user);
         Schedule savedSchedule = scheduleRepository.save(schedule);
@@ -49,16 +50,24 @@ public class ScheduleService {
     }
 
     @Transactional
-    public ScheduleResponseDto updateSchedule(Integer id, ScheduleUpdateRequestDto requestDto) {
+    public ScheduleResponseDto updateSchedule(Integer id, Integer loginUserId, ScheduleUpdateRequestDto requestDto) {
         Schedule schedule = findScheduleById(id);
+        if (!schedule.getUser().getId().equals(loginUserId)) {
+            throw new ForbiddenException("본인이 작성한 일정만 수정할 수 있습니다.");
+        }
+
         schedule.update(requestDto.title(), requestDto.content());
         scheduleRepository.flush();
         return new ScheduleResponseDto(schedule);
     }
 
     @Transactional
-    public void deleteSchedule(Integer id) {
+    public void deleteSchedule(Integer id, Integer loginUserId) {
         Schedule schedule = findScheduleById(id);
+        if (!schedule.getUser().getId().equals(loginUserId)) {
+            throw new ForbiddenException("본인이 작성한 일정만 삭제할 수 있습니다.");
+        }
+
         scheduleRepository.delete(schedule);
     }
 

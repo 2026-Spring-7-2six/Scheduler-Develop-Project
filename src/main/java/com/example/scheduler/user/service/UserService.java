@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.example.scheduler.common.exception.ForbiddenException;
 import com.example.scheduler.schedule.repository.ScheduleRepository;
 import com.example.scheduler.user.dto.*;
 import com.example.scheduler.user.entity.User;
@@ -43,16 +44,24 @@ public class UserService {
     }
 
     @Transactional 
-    public UserResponseDto updateUser(Integer id, UserUpdateRequestDto requestDto) {
+    public UserResponseDto updateUser(Integer id, Integer loginUserId, UserUpdateRequestDto requestDto) {
         User user = findUserById(id);
+        if (!user.getId().equals(loginUserId)) {
+            throw new ForbiddenException("본인 계정만 수정할 수 있습니다.");
+        }
+
         user.update(requestDto.name(), requestDto.email());
         userRepository.flush();
         return new UserResponseDto(user);
     }
 
     @Transactional 
-    public void deleteUser(Integer id) {
+    public void deleteUser(Integer id, Integer loginUserId) {
         User user = findUserById(id);
+        if (!user.getId().equals(loginUserId)) {
+            throw new ForbiddenException("본인 계정만 삭제할 수 있습니다.");
+        }
+
         if(scheduleRepository.existsByUser(user)) {
             throw new UserHasSchedulesException("해당 유저에게 등록된 일정이 있어 삭제할 수 없습니다. ID: " + id);
         }

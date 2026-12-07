@@ -13,11 +13,13 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.example.scheduler.common.SessionUtil;
 import com.example.scheduler.schedule.dto.ScheduleCreateRequestDto;
 import com.example.scheduler.schedule.dto.ScheduleResponseDto;
 import com.example.scheduler.schedule.dto.ScheduleUpdateRequestDto;
 import com.example.scheduler.schedule.service.ScheduleService;
 
+import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
@@ -28,8 +30,10 @@ public class ScheduleController {
     private final ScheduleService scheduleService;
 
     @PostMapping
-    public ResponseEntity<ScheduleResponseDto> createSchedule(@Valid @RequestBody ScheduleCreateRequestDto requestDto) {
-        ScheduleResponseDto responseDto = scheduleService.createSchedule(requestDto);
+    public ResponseEntity<ScheduleResponseDto> createSchedule(@Valid @RequestBody ScheduleCreateRequestDto requestDto, HttpSession session) {
+        Integer loginUserId = SessionUtil.getLoginUserId(session);
+        
+        ScheduleResponseDto responseDto = scheduleService.createSchedule(loginUserId, requestDto);
         return ResponseEntity.status(HttpStatus.CREATED).body(responseDto);
     }
 
@@ -46,14 +50,18 @@ public class ScheduleController {
     }
 
     @PatchMapping("/{id}")
-    public ResponseEntity<ScheduleResponseDto> updateSchedule(@PathVariable Integer id, @Valid @RequestBody ScheduleUpdateRequestDto requestDto) {
-        ScheduleResponseDto responseDto = scheduleService.updateSchedule(id, requestDto);
+    public ResponseEntity<ScheduleResponseDto> updateSchedule(@PathVariable Integer id, @Valid @RequestBody ScheduleUpdateRequestDto requestDto, HttpSession session) {        
+        Integer loginUserId = SessionUtil.getLoginUserId(session);
+
+        ScheduleResponseDto responseDto = scheduleService.updateSchedule(id, loginUserId, requestDto);
         return ResponseEntity.ok(responseDto);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteSchedule(@PathVariable Integer id) {
-        scheduleService.deleteSchedule(id);
+    public ResponseEntity<Void> deleteSchedule(@PathVariable Integer id, HttpSession session) {
+        Integer loginUserId = SessionUtil.getLoginUserId(session);
+
+        scheduleService.deleteSchedule(id, loginUserId);
         return ResponseEntity.noContent().build();
     }
 }

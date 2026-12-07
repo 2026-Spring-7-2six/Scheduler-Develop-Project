@@ -13,11 +13,13 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.example.scheduler.common.SessionUtil;
 import com.example.scheduler.user.dto.UserCreateRequestDto;
 import com.example.scheduler.user.dto.UserResponseDto;
 import com.example.scheduler.user.dto.UserUpdateRequestDto;
 import com.example.scheduler.user.service.UserService;
 
+import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
@@ -40,20 +42,24 @@ public class UserController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<UserResponseDto> getSUser(@PathVariable Integer id) {
+    public ResponseEntity<UserResponseDto> getsUser(@PathVariable Integer id) {
         UserResponseDto responseDto = userService.getUser(id);
         return ResponseEntity.ok(responseDto);
     }
 
     @PatchMapping("/{id}")
-    public ResponseEntity<UserResponseDto> updateUser(@PathVariable Integer id, @Valid @RequestBody UserUpdateRequestDto requestDto) {
-        UserResponseDto responseDto = userService.updateUser(id, requestDto);
+    public ResponseEntity<UserResponseDto> updateUser(@PathVariable Integer id, @Valid @RequestBody UserUpdateRequestDto requestDto, HttpSession session) {
+        Integer loginUserId = SessionUtil.getLoginUserId(session);
+
+        UserResponseDto responseDto = userService.updateUser(id, loginUserId, requestDto);
         return ResponseEntity.ok(responseDto);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteUser(@PathVariable Integer id) {
-        userService.deleteUser(id);
+    public ResponseEntity<Void> deleteUser(@PathVariable Integer id, HttpSession session) {
+        Integer loginUserId = SessionUtil.getLoginUserId(session);
+
+        userService.deleteUser(id, loginUserId);
         return ResponseEntity.noContent().build();
     }
 }
