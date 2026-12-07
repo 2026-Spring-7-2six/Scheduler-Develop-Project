@@ -18,7 +18,7 @@ public record UserCreateRequestDto(
     @Size(min = 8, max = 50, message = "비밀번호는 8자 이상 50자 이하여야 합니다.")
     String password
 ) {
-    public User toEntity() {
-        return new User(this.name, this.email, this.password);
+    public User toEntity(String encodedPassword) {
+        return new User(this.name, this.email, encodedPassword);
     }
 }

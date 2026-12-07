@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.example.scheduler.common.config.PasswordEncoder;
 import com.example.scheduler.common.exception.ForbiddenException;
 import com.example.scheduler.schedule.repository.ScheduleRepository;
 import com.example.scheduler.user.dto.*;
@@ -19,13 +20,16 @@ import lombok.RequiredArgsConstructor;
 public class UserService {
     private final UserRepository userRepository;
     private final ScheduleRepository scheduleRepository;
+    private final PasswordEncoder passwordEncoder;
 
     @Transactional 
     public UserResponseDto createUser(UserCreateRequestDto requestDto) {
         if(userRepository.existsByEmail(requestDto.email())) {
             throw new DuplicateEmailException("이미 사용중인 이메일입니다.");
         }
-        User user = requestDto.toEntity();
+
+        String encodedPassword = passwordEncoder.encode(requestDto.password());
+        User user = requestDto.toEntity(encodedPassword);
         User savedUser = userRepository.save(user);
         return new UserResponseDto(savedUser);
     }
@@ -72,7 +76,7 @@ public class UserService {
     public LoginResponseDto login(LoginRequestDto requestDto) {
         User user = userRepository.findByEmail(requestDto.email())
             .orElseThrow(() -> new LoginFailedException("일치하는 이메일이 없습니다."));
-        if (!user.getPassword().equals(requestDto.password())) {
+        if (!passwordEncoder.matches(requestDto.password(), user.getPassword())) {
             throw new LoginFailedException("비밀번호가 일치하지 않습니다.");
         }
         return new LoginResponseDto(user);
