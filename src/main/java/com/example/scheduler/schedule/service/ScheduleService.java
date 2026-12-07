@@ -2,11 +2,15 @@ package com.example.scheduler.schedule.service;
 
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.example.scheduler.comment.repository.CommentRepository;
 import com.example.scheduler.common.exception.ForbiddenException;
 import com.example.scheduler.schedule.dto.ScheduleCreateRequestDto;
+import com.example.scheduler.schedule.dto.SchedulePageResponseDto;
 import com.example.scheduler.schedule.dto.ScheduleResponseDto;
 import com.example.scheduler.schedule.dto.ScheduleUpdateRequestDto;
 import com.example.scheduler.schedule.entity.Schedule;
@@ -23,6 +27,7 @@ import lombok.RequiredArgsConstructor;
 public class ScheduleService {
     private final ScheduleRepository scheduleRepository;
     private final UserRepository userRepository;
+    private final CommentRepository commentRepository;
 
     @Transactional
     public ScheduleResponseDto createSchedule(Integer loginUserId, ScheduleCreateRequestDto requestDto) {
@@ -47,6 +52,16 @@ public class ScheduleService {
     public ScheduleResponseDto getSchedule(Integer id) {
         Schedule schedule = findScheduleById(id);
         return new ScheduleResponseDto(schedule);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<SchedulePageResponseDto> getSchedulesByPage(Pageable pageable) {
+        Page<Schedule> schedulePage = scheduleRepository.findAll(pageable);
+
+        return schedulePage.map(schedule -> {
+            int commentCount = commentRepository.countByScheduleId(schedule.getId());
+            return SchedulePageResponseDto.from(schedule, commentCount);
+        });
     }
 
     @Transactional
