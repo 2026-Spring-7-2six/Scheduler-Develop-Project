@@ -22,12 +22,15 @@ public class User extends BaseEntity {
     private Integer id;
     @Column(length = 50, nullable = false)
     private String name;
-    @Column(length = 100, nullable = false)
+    @Column(length = 100, nullable = false, unique = true)
     private String email;
+    @Column(length = 50, nullable = false)
+    private String password;
 
-    public User(String name, String email) {
+    public User(String name, String email, String password) {
         this.name = name;
         this.email = email;
+        this.password = password;
     }
 
     public void update(String name, String email) {

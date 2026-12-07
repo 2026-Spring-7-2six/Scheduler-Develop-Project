@@ -10,6 +10,7 @@ import com.example.scheduler.user.dto.UserCreateRequestDto;
 import com.example.scheduler.user.dto.UserResponseDto;
 import com.example.scheduler.user.dto.UserUpdateRequestDto;
 import com.example.scheduler.user.entity.User;
+import com.example.scheduler.user.exception.DuplicateEmailException;
 import com.example.scheduler.user.exception.UserHasSchedulesException;
 import com.example.scheduler.user.exception.UserNotFoundException;
 import com.example.scheduler.user.repository.UserRepository;
@@ -24,6 +25,9 @@ public class UserService {
 
     @Transactional 
     public UserResponseDto createUser(UserCreateRequestDto requestDto) {
+        if(userRepository.existsByEmail(requestDto.email())) {
+            throw new DuplicateEmailException("이미 사용중인 이메일입니다.");
+        }
         User user = requestDto.toEntity();
         User savedUser = userRepository.save(user);
         return new UserResponseDto(savedUser);
