@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import com.example.scheduler.schedule.exception.ScheduleNotFoundException;
 import com.example.scheduler.user.exception.DuplicateEmailException;
+import com.example.scheduler.user.exception.LoginFailedException;
 import com.example.scheduler.user.exception.UserHasSchedulesException;
 import com.example.scheduler.user.exception.UserNotFoundException;
 
@@ -58,5 +59,10 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(DuplicateEmailException.class)
     public ResponseEntity<String> handleDuplicateEmail(DuplicateEmailException e) {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
-    }  
+    }
+
+    @ExceptionHandler(LoginFailedException.class)
+    public ResponseEntity<String> handleLoginFailed(LoginFailedException e) {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(e.getMessage());
+    }
 }

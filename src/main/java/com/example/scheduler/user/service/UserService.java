@@ -6,13 +6,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.example.scheduler.schedule.repository.ScheduleRepository;
-import com.example.scheduler.user.dto.UserCreateRequestDto;
-import com.example.scheduler.user.dto.UserResponseDto;
-import com.example.scheduler.user.dto.UserUpdateRequestDto;
+import com.example.scheduler.user.dto.*;
 import com.example.scheduler.user.entity.User;
-import com.example.scheduler.user.exception.DuplicateEmailException;
-import com.example.scheduler.user.exception.UserHasSchedulesException;
-import com.example.scheduler.user.exception.UserNotFoundException;
+import com.example.scheduler.user.exception.*;
 import com.example.scheduler.user.repository.UserRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -61,6 +57,16 @@ public class UserService {
             throw new UserHasSchedulesException("해당 유저에게 등록된 일정이 있어 삭제할 수 없습니다. ID: " + id);
         }
         userRepository.delete(user);
+    }
+
+    @Transactional(readOnly = true)
+    public LoginResponseDto login(LoginRequestDto requestDto) {
+        User user = userRepository.findByEmail(requestDto.email())
+            .orElseThrow(() -> new LoginFailedException("일치하는 이메일이 없습니다."));
+        if (!user.getPassword().equals(requestDto.password())) {
+            throw new LoginFailedException("비밀번호가 일치하지 않습니다.");
+        }
+        return new LoginResponseDto(user);
     }
 
     private User findUserById(Integer id) {
