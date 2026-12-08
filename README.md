@@ -99,9 +99,9 @@ Spring Data JPA의 Pageable을 활용한 일정 페이지 조회 기능 구현
 
 ```mermaid
 erDiagram
-    users ||--o{ schedules : has
-    users ||--o{ comments : writes
-    schedules ||--o{ comments : has
+    users ||--o{ schedules : 작성
+    users ||--o{ comments : 작성
+    schedules ||--o{ comments : 포함
 
     users {
         int id PK
