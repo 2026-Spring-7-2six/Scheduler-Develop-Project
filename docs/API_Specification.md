@@ -43,11 +43,20 @@
 
 #### 일정 전체 조회 `GET` `/schedules`
 
-- 설명: 등록된 모든 일정을 조회
-- Path / Query: 없음
+- 설명: 등록된 일정을 조회하며, 작성자 이름과 정렬 조건을 선택적으로 적용할 수 있음
+- Path / Query:    
+    | 이름 | 타입 | 필수 여부 | 기본값 | 설명 |
+    | --- | --- | --- | --- | --- |
+    | userName | String | 선택 | 없음 | 작성자 이름으로 일정 필터링 |
+    | sortBy | String | 선택 | updatedAt | 정렬 기준 (id, user.name, createdAt, updatedAt) |
+    | direction | String | 선택 | desc | 정렬 방향 (asc, desc) |
 - Request Body: 없음
 - Response:
-    - 성공(200): 조회한 일정 목록을 반환. 수정일 기준 내림차순 정렬. 조회 결과가 없으면 빈 배열 반환.
+    - 성공(200): 조회한 일정 목록을 반환
+        - sortBy와 direction에 따라 정렬
+        - 기본 정렬은 수정일 기준 내림차순
+        - userName이 전달되면 해당 작성자의 일정만 조회
+        - 조회 결과가 없으면 빈 배열 반환
         - id (int), author(String), title(String), content(String), createdAt(String), updatedAt(String)
 
 #### 일정 단건 조회 `GET` `/schedules/{scheduleId}`
