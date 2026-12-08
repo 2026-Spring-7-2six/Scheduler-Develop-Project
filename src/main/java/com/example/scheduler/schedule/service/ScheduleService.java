@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.example.scheduler.comment.repository.CommentRepository;
 import com.example.scheduler.common.exception.ForbiddenException;
+import com.example.scheduler.common.exception.InvalidQueryParameterException;
 import com.example.scheduler.schedule.dto.ScheduleCreateRequestDto;
 import com.example.scheduler.schedule.dto.SchedulePageResponseDto;
 import com.example.scheduler.schedule.dto.ScheduleResponseDto;
@@ -42,6 +43,14 @@ public class ScheduleService {
 
     @Transactional(readOnly = true)
     public List<ScheduleResponseDto> getSchedules(String userName, String sortBy, String direction) {
+        if (!List.of("id", "user.name", "createdAt", "updatedAt").contains(sortBy)) {
+            throw new InvalidQueryParameterException("지원하지 않는 정렬 기준입니다.");
+        }
+
+        if (!List.of("asc", "desc").contains(direction)) {
+            throw new InvalidQueryParameterException("지원하지 않는 정렬 방향입니다.");
+        }
+
         Sort sort = Sort.by(Sort.Direction.fromString(direction), sortBy);
 
         List<Schedule> schedules = (userName != null && !userName.isBlank()) ? scheduleRepository.findByUser_Name(userName, sort) : scheduleRepository.findAll(sort);

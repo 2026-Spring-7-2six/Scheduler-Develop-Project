@@ -1,6 +1,6 @@
 package com.example.scheduler.common.exception;
 
-import java.util.List;
+import java.util.stream.Collectors;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -25,13 +25,13 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<List<String>> handleValidation(MethodArgumentNotValidException e) {
-        List<String> errors = e.getBindingResult().getFieldErrors().stream()
+    public ResponseEntity<String> handleValidation(MethodArgumentNotValidException e) {
+        String errors = e.getBindingResult().getFieldErrors().stream()
                 .map(err -> err.getField() + ": " + err.getDefaultMessage())
-                .toList();
+                .collect(Collectors.joining("\n"));
 
         if (errors.isEmpty()) {
-            return ResponseEntity.badRequest().body(List.of("잘못된 요청입니다."));
+            return ResponseEntity.badRequest().body("잘못된 요청입니다.");
         }
 
         return ResponseEntity.badRequest().body(errors);
@@ -80,5 +80,10 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MaxCommentLimitException.class)
     public ResponseEntity<String> handleMaxCommentLimit(MaxCommentLimitException e) {
         return ResponseEntity.badRequest().body(e.getMessage());
+    }
+
+    @ExceptionHandler(InvalidQueryParameterException.class)
+    public ResponseEntity<String> handleInvalidQueryParameter(InvalidQueryParameterException e) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
     }
 }
