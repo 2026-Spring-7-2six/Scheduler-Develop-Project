@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -40,8 +41,10 @@ public class ScheduleService {
     }
 
     @Transactional(readOnly = true)
-    public List<ScheduleResponseDto> getSchedules() {
-        List<Schedule> schedules = scheduleRepository.findAllByOrderByUpdatedAtDesc();
+    public List<ScheduleResponseDto> getSchedules(String userName, String sortBy, String direction) {
+        Sort sort = Sort.by(Sort.Direction.fromString(direction), sortBy);
+
+        List<Schedule> schedules = (userName != null && !userName.isBlank()) ? scheduleRepository.findByUser_Name(userName, sort) : scheduleRepository.findAll(sort);
 
         return schedules.stream()
             .map(ScheduleResponseDto::new)
