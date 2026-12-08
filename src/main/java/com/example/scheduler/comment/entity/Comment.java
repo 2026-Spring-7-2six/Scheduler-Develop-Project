@@ -26,13 +26,13 @@ public class Comment extends BaseEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
     @Column(columnDefinition = "TEXT", nullable = false)
-    String content;
+    private String content;
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
-    User user;
+    private User user;
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "schedule_id", nullable = false)
-    Schedule schedule;
+    private Schedule schedule;
 
     public Comment(String content, User user, Schedule schedule) {
         this.content = content;
